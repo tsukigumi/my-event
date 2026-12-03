@@ -380,9 +380,16 @@
         function sendViaLine() {
             const replyUrl = document.getElementById('reply-url').value;
             const name = document.getElementById('guest-name').value.trim();
+            const status = urlParams.get('status') || document.getElementById('reply-summary').innerText;
+            const allergy = document.getElementById('guest-allergy').value.trim();
             const eventTitle = currentTitle || 'イベント';
 
-            const lineText = `【出欠回答】\nイベント：${eventTitle}\n回答者：${name}さん\n以下のリンクを開いて幹事画面に登録を完了させてね！\n\n${replyUrl}`;
+            const statusText = status.includes('行きます')
+                ? '🥳 行きます！'
+                : (status.includes('ごめんなさい') ? '😢 ごめんなさい' : status);
+            const allergyLine = allergy ? `\nアレルギー等：${allergy}` : '';
+
+            const lineText = `${eventTitle}の出欠連絡です。\nお名前：${name}\n回答：${statusText}${allergyLine}\n${replyUrl}`;
             const lineHref = `https://line.me/R/share?text=${encodeURIComponent(lineText)}`;
             window.location.href = lineHref;
         }
