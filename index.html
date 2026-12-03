@@ -389,7 +389,7 @@
                 : (status.includes('ごめんなさい') ? '😢 ごめんなさい' : status);
             const allergyLine = allergy ? `\nアレルギー等：${allergy}` : '';
 
-            const lineText = `${eventTitle}の出欠連絡です。\nお名前：${name}\n回答：${statusText}${allergyLine}\n${replyUrl}`;
+            const lineText = `${eventTitle}の出欠連絡です。\nお名前：${name}\n回答：${statusText}${allergyLine}\n\n参加者は下のURLには触れないでください。\n${replyUrl}`;
             const lineHref = `https://line.me/R/share?text=${encodeURIComponent(lineText)}`;
             window.location.href = lineHref;
         }
