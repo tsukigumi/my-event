@@ -8,12 +8,16 @@
 </head>
 <body class="bg-gray-50 p-4 font-sans antialiased text-gray-800">
     <div class="max-w-md mx-auto space-y-6">
-        
+
+        <!-- 通知バナー -->
+        <div id="toast-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-emerald-600 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-lg text-center"></div>
+
         <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
-            
+
+            <!-- 作成画面 -->
             <div id="create-zone" class="space-y-4">
                 <h1 class="text-xl font-black text-center text-indigo-600 mb-6">📅 イベント案内を作ろう</h1>
-                
+
                 <div>
                     <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">イベント名</label>
                     <input id="event-title" type="text" placeholder="例：サークル新年会" class="w-full border-2 border-gray-200 p-2.5 rounded-xl focus:border-indigo-500 focus:outline-none">
@@ -25,7 +29,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">会費 (円)</label>
-                        <input id="event-fee" type="number" placeholder="例：4000" class="w-full border-2 border-gray-200 p-2.5 rounded-xl focus:border-indigo-500 focus:outline-none">
+                        <input id="event-fee" type="number" min="0" placeholder="例：4000" class="w-full border-2 border-gray-200 p-2.5 rounded-xl focus:border-indigo-500 focus:outline-none">
                     </div>
                 </div>
                 <div>
@@ -46,21 +50,29 @@
                 </div>
 
                 <button onclick="generateLink()" class="w-full bg-indigo-600 text-white p-3 rounded-xl font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all cursor-pointer">✨ 招待リンクを生成する</button>
-                
-                <div id="result-zone" class="hidden mt-6 p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-200 space-y-3">
-                    <p class="text-sm font-bold text-emerald-800">🎉 招待リンクができました！</p>
+            </div>
+
+            <!-- 招待リンク生成後の表示 -->
+            <div id="result-zone" class="hidden space-y-4">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-lg font-black text-emerald-700">🎉 招待リンクができました！</h2>
+                    <button onclick="resetToCreate()" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">＋ 新しく作る</button>
+                </div>
+
+                <div class="p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-200 space-y-3">
                     <input id="share-url" type="text" readonly class="w-full border border-emerald-300 p-2.5 rounded-xl text-xs bg-white focus:outline-none font-mono">
-                    <button id="btn-copy-share" onclick="copyLink('share-url', 'btn-copy-share')" class="w-full bg-emerald-600 text-white p-2.5 rounded-xl text-sm font-bold hover:bg-emerald-700 cursor-pointer transition-all">📋 URLをコピーする</button>
-                    <p class="text-[11px] text-emerald-700 text-center pt-1">※コピーしたURLをLINE等でみんなに送ってね！一度URLを開くと、下に管理画面が出現します。</p>
+                    <button id="btn-copy-share" onclick="copyTextValue(document.getElementById('share-url').value, 'btn-copy-share')" class="w-full bg-emerald-600 text-white p-2.5 rounded-xl text-sm font-bold hover:bg-emerald-700 cursor-pointer transition-all">📋 URLをコピーする</button>
+                    <p class="text-[11px] text-emerald-700 text-center pt-1">※コピーしたURLをLINE等でみんなに送ってください。下の管理画面から出欠と集金を管理できます。</p>
                 </div>
             </div>
 
+            <!-- 招待状・参加者画面 -->
             <div id="guest-zone" class="hidden space-y-5">
                 <div class="text-center space-y-2">
                     <span class="bg-indigo-100 text-indigo-700 text-xs font-black px-2.5 py-1 rounded-full">招待状</span>
                     <h2 id="view-title" class="text-2xl font-black text-gray-800"></h2>
                 </div>
-                
+
                 <div class="bg-gray-50 p-4 rounded-xl space-y-3 border border-gray-100">
                     <div class="flex justify-between border-b border-gray-200 pb-2"><span class="text-xs font-bold text-gray-400">📅 日時</span><span id="view-date" class="text-sm font-bold text-gray-700"></span></div>
                     <div class="flex justify-between border-b border-gray-200 pb-2"><span class="text-xs font-bold text-gray-400">📍 場所</span><span id="view-place" class="text-sm font-bold text-gray-700"></span></div>
@@ -85,8 +97,9 @@
                 </div>
 
                 <div id="reply-zone" class="hidden border-t-2 border-dashed border-gray-200 pt-4 space-y-4">
-                    <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100 text-center">
-                        <p class="text-xs font-bold text-indigo-800 leading-relaxed">まだ回答は完了していません！<br>下のいずれかの方法で幹事さんへ送ってください👇</p>
+                    <div class="p-3 bg-indigo-50 rounded-xl border border-indigo-100 text-center space-y-1">
+                        <p id="reply-summary" class="text-xs font-black text-indigo-900"></p>
+                        <p class="text-xs font-bold text-indigo-800 leading-relaxed">下のボタンから幹事さんへ返信を送ると完了です👇</p>
                     </div>
 
                     <button onclick="sendViaLine()" class="w-full bg-[#06C755] text-white p-3 rounded-xl font-bold hover:bg-[#05b34c] shadow-md transition-all cursor-pointer flex items-center justify-center gap-2">
@@ -101,22 +114,35 @@
 
                     <div class="space-y-2">
                         <input id="reply-url" type="text" readonly class="w-full border border-gray-300 p-2.5 rounded-xl text-xs bg-gray-50 font-mono focus:outline-none">
-                        <button id="btn-copy-reply" onclick="copyLink('reply-url', 'btn-copy-reply')" class="w-full bg-gray-700 text-white p-2.5 rounded-xl text-xs font-bold hover:bg-gray-800 cursor-pointer transition-all">📋 返信リンクをコピーして送る</button>
+                        <button id="btn-copy-reply" onclick="copyTextValue(document.getElementById('reply-url').value, 'btn-copy-reply')" class="w-full bg-gray-700 text-white p-2.5 rounded-xl text-xs font-bold hover:bg-gray-800 cursor-pointer transition-all">📋 返信リンクをコピーして送る</button>
+                    </div>
+
+                    <div class="text-center pt-1">
+                        <button onclick="editAttendance()" class="text-xs text-gray-500 hover:underline cursor-pointer">← 入力内容を修正する</button>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- 幹事の管理画面 -->
         <div id="admin-zone" class="hidden bg-white p-6 rounded-2xl shadow-xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b pb-3">
                 <h2 class="text-lg font-black text-gray-800">📊 幹事の管理画面</h2>
                 <button onclick="clearData()" class="text-xs text-red-500 hover:underline cursor-pointer">データをリセット</button>
             </div>
+
             <div class="grid grid-cols-3 gap-2 text-center">
                 <div class="bg-blue-50 p-2 rounded-xl"><p class="text-xs text-blue-600 font-bold">出席数</p><p id="count-attend" class="text-lg font-black text-blue-700">0人</p></div>
                 <div class="bg-emerald-50 p-2 rounded-xl"><p class="text-xs text-emerald-600 font-bold">回収済み</p><p id="count-paid" class="text-lg font-black text-emerald-700">0円</p></div>
                 <div class="bg-rose-50 p-2 rounded-xl"><p class="text-xs text-rose-600 font-bold">未回収</p><p id="count-unpaid" class="text-lg font-black text-rose-700">0円</p></div>
             </div>
+
+            <!-- エクスポート操作 -->
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btn-copy-list" onclick="copyMemberList()" class="bg-indigo-50 text-indigo-700 border border-indigo-200 p-2 rounded-xl text-xs font-bold hover:bg-indigo-100 transition-all cursor-pointer">📋 リストをコピー</button>
+                <button onclick="downloadMemberCsv()" class="bg-emerald-50 text-emerald-700 border border-emerald-200 p-2 rounded-xl text-xs font-bold hover:bg-emerald-100 transition-all cursor-pointer">⬇️ CSV出力</button>
+            </div>
+
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead>
@@ -135,33 +161,48 @@
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
-        const eventId = urlParams.get('id');
-        const title = urlParams.get('t');
-        const date  = urlParams.get('d');
-        const place = urlParams.get('p');
-        const fee   = urlParams.get('f') ? parseInt(urlParams.get('f')) : 0;
-        const pay   = urlParams.get('y');
-        const deadline = urlParams.get('e');
-        const desc  = urlParams.get('s');
 
-        const gName = urlParams.get('name');
-        const gStatus = urlParams.get('status');
-        const gAllergy = urlParams.get('allergy');
+        const eventId = urlParams.get('id');
+        let currentTitle = urlParams.get('t') || '';
+        const date = urlParams.get('d') || '';
+        const place = urlParams.get('p') || '';
+        const parsedFee = parseInt(urlParams.get('f'), 10);
+        let currentFee = Number.isNaN(parsedFee) ? 0 : parsedFee;
+        const pay = urlParams.get('y') || '';
+        const deadline = urlParams.get('e') || '';
+        const desc = urlParams.get('s') || '';
+
+        const gName = urlParams.get('name') || '';
+        const gStatus = urlParams.get('status') || '';
+        const gAllergy = urlParams.get('allergy') || '';
+
+        function getActiveEventId() {
+            return eventId || window.location.search.match(/[?&]id=([^&]+)/)?.[1] || '';
+        }
+
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            banner.innerText = message;
+            banner.classList.remove('hidden');
+            setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3000);
+        }
 
         window.onload = function() {
-            if (eventId && title) {
+            if (eventId && currentTitle) {
                 document.getElementById('create-zone').classList.add('hidden');
                 document.getElementById('guest-zone').classList.remove('hidden');
-                
-                document.getElementById('view-title').innerText = decodeURIComponent(title);
-                document.getElementById('view-date').innerText  = decodeURIComponent(date || '');
-                document.getElementById('view-place').innerText = decodeURIComponent(place || '');
-                document.getElementById('view-fee').innerText   = fee.toLocaleString();
-                document.getElementById('view-pay').innerText   = decodeURIComponent(pay || '');
-                document.getElementById('view-desc').innerText  = decodeURIComponent(desc || '');
 
-                if(deadline) {
-                    document.getElementById('view-deadline').innerText = decodeURIComponent(deadline);
+                document.getElementById('view-title').innerText = currentTitle;
+                document.getElementById('view-date').innerText = date;
+                document.getElementById('view-place').innerText = place;
+                document.getElementById('view-fee').innerText = currentFee.toLocaleString();
+                document.getElementById('view-pay').innerText = pay;
+                document.getElementById('view-desc').innerText = desc;
+
+                if (deadline) {
+                    document.getElementById('view-deadline').innerText = deadline;
                 } else {
                     document.getElementById('view-deadline-container').classList.add('hidden');
                 }
@@ -169,8 +210,9 @@
                 showAdminZone();
 
                 if (gName && gStatus) {
-                    saveParticipant(decodeURIComponent(gName), decodeURIComponent(gStatus), decodeURIComponent(gAllergy || ''));
-                    
+                    saveParticipant(gName, gStatus, gAllergy);
+                    showToast(`✅ ${gName}さん（${gStatus}）の回答を反映しました！`);
+
                     const baseUrl = window.location.origin + window.location.pathname;
                     const cleanParams = new URLSearchParams(window.location.search);
                     cleanParams.delete('name');
@@ -179,89 +221,204 @@
                     window.history.replaceState({}, '', `${baseUrl}?${cleanParams.toString()}`);
                 }
             }
-        }
+        };
 
         function generateLink() {
-            const t = document.getElementById('event-title').value;
-            const d = document.getElementById('event-date').value;
-            const p = document.getElementById('event-place').value;
-            const f = document.getElementById('event-fee').value;
-            const y = document.getElementById('event-pay').value;
-            const e = document.getElementById('event-deadline').value;
-            const s = document.getElementById('event-desc').value;
+            const t = document.getElementById('event-title').value.trim();
+            const d = document.getElementById('event-date').value.trim();
+            const p = document.getElementById('event-place').value.trim();
+            const fRaw = document.getElementById('event-fee').value;
+            const fNum = parseInt(fRaw, 10);
+            const y = document.getElementById('event-pay').value.trim();
+            const e = document.getElementById('event-deadline').value.trim();
+            const s = document.getElementById('event-desc').value.trim();
 
-            if(!t) return alert('イベント名は必ず入力してください！');
+            if (!t) return alert('イベント名は必ず入力してください！');
 
+            currentTitle = t;
+            currentFee = Number.isNaN(fNum) ? 0 : fNum;
             const uniqueId = 'ev_' + Date.now();
+
             const baseUrl = window.location.origin + window.location.pathname;
             const params = new URLSearchParams();
             params.set('id', uniqueId);
             params.set('t', t);
-            if(d) params.set('d', d);
-            if(p) params.set('p', p);
-            if(f) params.set('f', f);
-            if(y) params.set('y', y);
-            if(e) params.set('e', e);
-            if(s) params.set('s', s);
+            if (d) params.set('d', d);
+            if (p) params.set('p', p);
+            if (!Number.isNaN(fNum)) params.set('f', String(fNum));
+            if (y) params.set('y', y);
+            if (e) params.set('e', e);
+            if (s) params.set('s', s);
 
             const shareUrl = `${baseUrl}?${params.toString()}`;
             document.getElementById('share-url').value = shareUrl;
+
+            document.getElementById('create-zone').classList.add('hidden');
             document.getElementById('result-zone').classList.remove('hidden');
-            
+
             localStorage.setItem('event_' + uniqueId, JSON.stringify([]));
             window.history.replaceState({}, '', `${baseUrl}?${params.toString()}`);
-            
+
             document.getElementById('admin-zone').classList.remove('hidden');
-            updateAdminListCustom(uniqueId, fee);
+            updateAdminListCustom(uniqueId, currentFee);
+        }
+
+        function resetToCreate() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState({}, '', baseUrl);
+            window.location.reload();
         }
 
         function submitAttendance(status) {
-            const name = document.getElementById('guest-name').value;
-            const allergy = document.getElementById('guest-allergy').value;
+            const name = document.getElementById('guest-name').value.trim();
+            const allergy = document.getElementById('guest-allergy').value.trim();
 
-            if(!name) return alert('お名前を入力してください！');
+            if (!name) return alert('お名前を入力してください！');
 
             const baseUrl = window.location.origin + window.location.pathname;
             const params = new URLSearchParams(window.location.search);
             params.set('name', name);
             params.set('status', status);
-            if(allergy) params.set('allergy', allergy); else params.delete('allergy');
+            if (allergy) params.set('allergy', allergy);
+            else params.delete('allergy');
 
             const replyUrl = `${baseUrl}?${params.toString()}`;
             document.getElementById('reply-url').value = replyUrl;
-            
+            document.getElementById('reply-summary').innerText = `${name}さん（${status}）の返信リンクを作成しました`;
+
             document.getElementById('input-area').classList.add('hidden');
             document.getElementById('reply-zone').classList.remove('hidden');
         }
 
+        function editAttendance() {
+            document.getElementById('reply-zone').classList.add('hidden');
+            document.getElementById('input-area').classList.remove('hidden');
+        }
+
         function sendViaLine() {
             const replyUrl = document.getElementById('reply-url').value;
-            const name = document.getElementById('guest-name').value;
-            const eventTitle = decodeURIComponent(title);
-            
+            const name = document.getElementById('guest-name').value.trim();
+            const eventTitle = currentTitle || 'イベント';
+
             const lineText = `【出欠回答】\nイベント：${eventTitle}\n回答者：${name}さん\n以下のリンクを開いて幹事画面に登録を完了させてね！\n\n${replyUrl}`;
             const lineHref = `https://line.me/R/share?text=${encodeURIComponent(lineText)}`;
             window.location.href = lineHref;
         }
 
-        function copyLink(inputId, buttonId) {
-            const copyText = document.getElementById(inputId);
+        async function copyTextValue(text, buttonId) {
             const button = document.getElementById(buttonId);
             const originalText = button.innerText;
 
-            copyText.select();
-            navigator.clipboard.writeText(copyText.value);
-            
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                }
+            } catch (_) {
+                const temp = document.createElement('textarea');
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+            }
+
             button.innerText = "✅ コピーしました！";
-            button.classList.remove('bg-emerald-600', 'bg-gray-700');
-            button.classList.add('bg-emerald-500');
+            button.classList.remove('bg-emerald-600', 'bg-gray-700', 'bg-indigo-50', 'text-indigo-700');
+            button.classList.add('bg-emerald-500', 'text-white');
 
             setTimeout(() => {
                 button.innerText = originalText;
                 button.classList.remove('bg-emerald-500');
-                if(buttonId === 'btn-copy-share') button.classList.add('bg-emerald-600');
-                if(buttonId === 'btn-copy-reply') button.classList.add('bg-gray-700');
+                if (buttonId === 'btn-copy-share') button.classList.add('bg-emerald-600');
+                if (buttonId === 'btn-copy-reply') button.classList.add('bg-gray-700');
+                if (buttonId === 'btn-copy-list') {
+                    button.classList.remove('text-white');
+                    button.classList.add('bg-indigo-50', 'text-indigo-700');
+                }
             }, 2000);
+        }
+
+        function getMemberList() {
+            const activeId = getActiveEventId();
+            if (!activeId) return [];
+            return JSON.parse(localStorage.getItem('event_' + activeId)) || [];
+        }
+
+        function formatMemberListText() {
+            const list = getMemberList();
+            const labelTitle = currentTitle || 'イベント';
+            let attendCount = 0;
+            let paidCount = 0;
+
+            const lines = list.map((m, idx) => {
+                const isAttend = m.status === '🥳 行きます！';
+                if (isAttend) attendCount++;
+                if (isAttend && m.paid) paidCount++;
+
+                const payLabel = !isAttend ? '-' : (m.paid ? '集金済' : '未集金');
+                const allergyLabel = m.allergy ? ` / アレルギー:${m.allergy}` : '';
+                return `${idx + 1}. ${m.name}：${m.status}（${payLabel}${allergyLabel}）`;
+            });
+
+            const totalPaid = paidCount * currentFee;
+            const totalUnpaid = (attendCount - paidCount) * currentFee;
+
+            return [
+                `【${labelTitle} 出欠・集金リスト】`,
+                `出席：${attendCount}人 / 回収済：${totalPaid.toLocaleString()}円 / 未回収：${totalUnpaid.toLocaleString()}円`,
+                '',
+                lines.length > 0 ? lines.join('\n') : 'まだ回答はありません。'
+            ].join('\n');
+        }
+
+        function copyMemberList() {
+            const text = formatMemberListText();
+            copyTextValue(text, 'btn-copy-list');
+        }
+
+        function escapeCsvCell(value) {
+            const str = String(value ?? '');
+            return `"${str.replace(/"/g, '""')}"`;
+        }
+
+        function downloadMemberCsv() {
+            const list = getMemberList();
+            const activeId = getActiveEventId() || 'event';
+
+            const headers = ['名前', '出欠', 'アレルギー', '集金状況', '金額(円)'];
+            const rows = list.map((m) => {
+                const isAttend = m.status === '🥳 行きます！';
+                const payStatus = !isAttend ? '-' : (m.paid ? '回収済み' : '未回収');
+                const amount = isAttend ? currentFee : 0;
+                return [
+                    escapeCsvCell(m.name),
+                    escapeCsvCell(m.status),
+                    escapeCsvCell(m.allergy || 'なし'),
+                    escapeCsvCell(payStatus),
+                    escapeCsvCell(amount)
+                ].join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${activeId}_attendance.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('⬇️ CSVファイルをダウンロードしました！');
         }
 
         function saveParticipant(name, status, allergy) {
@@ -287,7 +444,7 @@
         }
 
         function updateAdminList() {
-            updateAdminListCustom(eventId, fee);
+            updateAdminListCustom(eventId, currentFee);
         }
 
         function updateAdminListCustom(targetId, targetFee) {
@@ -295,7 +452,8 @@
             const list = JSON.parse(localStorage.getItem(key)) || [];
             const tbody = document.getElementById('member-list-body');
             tbody.innerHTML = '';
-            let attendCount = 0; let paidCount = 0;
+            let attendCount = 0;
+            let paidCount = 0;
 
             list.forEach((member, index) => {
                 if (member.status === '🥳 行きます！') attendCount++;
@@ -310,6 +468,7 @@
                 `;
                 tbody.appendChild(tr);
             });
+
             const totalUnpaid = (attendCount - paidCount) * targetFee;
             const totalPaid = paidCount * targetFee;
             document.getElementById('count-attend').innerText = `${attendCount}人`;
@@ -319,7 +478,8 @@
 
         function togglePay(targetId, targetFee, index) {
             const key = 'event_' + targetId;
-            let list = JSON.parse(localStorage.getItem(key));
+            const list = JSON.parse(localStorage.getItem(key)) || [];
+            if (!list[index]) return;
             list[index].paid = !list[index].paid;
             localStorage.setItem(key, JSON.stringify(list));
             updateAdminListCustom(targetId, targetFee);
@@ -327,10 +487,10 @@
 
         function clearData() {
             if (confirm('管理画面のデータをすべて削除しますか？')) {
-                const currentId = eventId || window.location.search.match(/[?&]id=([^&]+)/)?.[1];
-                if(currentId) {
+                const currentId = getActiveEventId();
+                if (currentId) {
                     localStorage.removeItem('event_' + currentId);
-                    updateAdminListCustom(currentId, fee);
+                    updateAdminListCustom(currentId, currentFee);
                 }
             }
         }
