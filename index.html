@@ -8,13 +8,12 @@
 </head>
 <body class="bg-gray-50 p-4 font-sans antialiased text-gray-800">
     <div class="max-w-md mx-auto space-y-6">
-
         <!-- 通知バナー -->
         <div id="toast-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-md bg-emerald-600 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-lg text-center"></div>
 
         <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
 
-            <!-- 作成画面 -->
+            <!-- 作成画面（幹事・新規作成用） -->
             <div id="create-zone" class="space-y-4">
                 <h1 class="text-xl font-black text-center text-indigo-600 mb-6">📅 イベント案内を作ろう</h1>
 
@@ -53,16 +52,28 @@
             </div>
 
             <!-- 招待リンク生成後の表示 -->
-            <div id="result-zone" class="hidden space-y-4">
+            <div id="result-zone" class="hidden space-y-5">
                 <div class="flex justify-between items-center">
-                    <h2 class="text-lg font-black text-emerald-700">🎉 招待リンクができました！</h2>
+                    <h2 class="text-lg font-black text-emerald-700">🎉 リンクができました！</h2>
                     <button onclick="resetToCreate()" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">＋ 新しく作る</button>
                 </div>
 
+                <!-- 参加者へ送る招待URL -->
                 <div class="p-4 bg-emerald-50 rounded-2xl border-2 border-emerald-200 space-y-3">
+                    <p class="text-xs font-black text-emerald-800">① 参加者へ送る「招待URL」（管理画面は見えません）</p>
                     <input id="share-url" type="text" readonly class="w-full border border-emerald-300 p-2.5 rounded-xl text-xs bg-white focus:outline-none font-mono">
-                    <button id="btn-copy-share" onclick="copyTextValue(document.getElementById('share-url').value, 'btn-copy-share')" class="w-full bg-emerald-600 text-white p-2.5 rounded-xl text-sm font-bold hover:bg-emerald-700 cursor-pointer transition-all">📋 URLをコピーする</button>
-                    <p class="text-[11px] text-emerald-700 text-center pt-1">※コピーしたURLをLINE等でみんなに送ってください。下の管理画面から出欠と集金を管理できます。</p>
+                    <button id="btn-copy-share" onclick="copyTextValue(document.getElementById('share-url').value, 'btn-copy-share')" class="w-full bg-emerald-600 text-white p-2.5 rounded-xl text-sm font-bold hover:bg-emerald-700 cursor-pointer transition-all">📋 招待URLをコピーする</button>
+                </div>
+
+                <!-- 幹事専用の管理URL -->
+                <div class="p-4 bg-amber-50 rounded-2xl border-2 border-amber-200 space-y-3">
+                    <p class="text-xs font-black text-amber-800">② 幹事専用の「管理画面URL」（参加者に送らないでください）</p>
+                    <input id="admin-url" type="text" readonly class="w-full border border-amber-300 p-2.5 rounded-xl text-xs bg-white focus:outline-none font-mono">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-copy-admin" onclick="copyTextValue(document.getElementById('admin-url').value, 'btn-copy-admin')" class="w-full bg-amber-600 text-white p-2.5 rounded-xl text-xs font-bold hover:bg-amber-700 cursor-pointer transition-all">📋 管理URLをコピー</button>
+                        <button onclick="openAdminUrl()" class="w-full bg-gray-800 text-white p-2.5 rounded-xl text-xs font-bold hover:bg-gray-900 cursor-pointer transition-all">📊 管理画面を開く</button>
+                    </div>
+                    <p class="text-[11px] text-amber-800 leading-relaxed">※このURLをブックマークするか、LINEのKeepメモなどに保存してください。回答データはこの端末のブラウザ内に保存されます。</p>
                 </div>
             </div>
 
@@ -124,10 +135,13 @@
             </div>
         </div>
 
-        <!-- 幹事の管理画面 -->
+        <!-- 幹事の管理画面（幹事専用URLでのみ表示） -->
         <div id="admin-zone" class="hidden bg-white p-6 rounded-2xl shadow-xl border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b pb-3">
-                <h2 class="text-lg font-black text-gray-800">📊 幹事の管理画面</h2>
+                <div>
+                    <span class="inline-block bg-amber-100 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-full mb-1">幹事専用</span>
+                    <h2 id="admin-event-title" class="text-lg font-black text-gray-800">📊 幹事の管理画面</h2>
+                </div>
                 <button onclick="clearData()" class="text-xs text-red-500 hover:underline cursor-pointer">データをリセット</button>
             </div>
 
@@ -156,13 +170,18 @@
                     <tbody id="member-list-body"></tbody>
                 </table>
             </div>
+
+            <div class="pt-2 border-t flex justify-between items-center text-xs text-gray-500">
+                <button onclick="goToGuestPreview()" class="hover:underline cursor-pointer">参加者画面を確認する</button>
+                <button onclick="resetToCreate()" class="text-indigo-600 font-bold hover:underline cursor-pointer">＋ 新しいイベントを作る</button>
+            </div>
         </div>
     </div>
 
     <script>
         const urlParams = new URLSearchParams(window.location.search);
 
-        const eventId = urlParams.get('id');
+        const eventId = urlParams.get('id') || '';
         let currentTitle = urlParams.get('t') || '';
         const date = urlParams.get('d') || '';
         const place = urlParams.get('p') || '';
@@ -171,6 +190,7 @@
         const pay = urlParams.get('y') || '';
         const deadline = urlParams.get('e') || '';
         const desc = urlParams.get('s') || '';
+        const isAdminMode = urlParams.get('admin') === '1';
 
         const gName = urlParams.get('name') || '';
         const gStatus = urlParams.get('status') || '';
@@ -178,6 +198,30 @@
 
         function getActiveEventId() {
             return eventId || window.location.search.match(/[?&]id=([^&]+)/)?.[1] || '';
+        }
+
+        function buildBaseUrl(extraParams = {}) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const params = new URLSearchParams();
+            if (eventId) params.set('id', eventId);
+            if (currentTitle) params.set('t', currentTitle);
+            if (date) params.set('d', date);
+            if (place) params.set('p', place);
+            params.set('f', String(currentFee));
+            if (pay) params.set('y', pay);
+            if (deadline) params.set('e', deadline);
+            if (desc) params.set('s', desc);
+
+            Object.entries(extraParams).forEach(([key, val]) => {
+                if (val === null || val === undefined || val === '') {
+                    params.delete(key);
+                } else {
+                    params.set(key, String(val));
+                }
+            });
+
+            const query = params.toString();
+            return query ? `${baseUrl}?${query}` : baseUrl;
         }
 
         function showToast(message) {
@@ -190,38 +234,62 @@
         }
 
         window.onload = function() {
-            if (eventId && currentTitle) {
-                document.getElementById('create-zone').classList.add('hidden');
-                document.getElementById('guest-zone').classList.remove('hidden');
-
-                document.getElementById('view-title').innerText = currentTitle;
-                document.getElementById('view-date').innerText = date;
-                document.getElementById('view-place').innerText = place;
-                document.getElementById('view-fee').innerText = currentFee.toLocaleString();
-                document.getElementById('view-pay').innerText = pay;
-                document.getElementById('view-desc').innerText = desc;
-
-                if (deadline) {
-                    document.getElementById('view-deadline').innerText = deadline;
-                } else {
-                    document.getElementById('view-deadline-container').classList.add('hidden');
-                }
-
-                showAdminZone();
-
-                if (gName && gStatus) {
-                    saveParticipant(gName, gStatus, gAllergy);
-                    showToast(`✅ ${gName}さん（${gStatus}）の回答を反映しました！`);
-
-                    const baseUrl = window.location.origin + window.location.pathname;
-                    const cleanParams = new URLSearchParams(window.location.search);
-                    cleanParams.delete('name');
-                    cleanParams.delete('status');
-                    cleanParams.delete('allergy');
-                    window.history.replaceState({}, '', `${baseUrl}?${cleanParams.toString()}`);
-                }
+            if (!eventId || !currentTitle) {
+                return;
             }
+
+            // 参加者からの返信リンクを開いた場合：幹事端末のデータに反映して幹事画面へ
+            if (gName && gStatus) {
+                saveParticipant(eventId, gName, gStatus, gAllergy);
+                const adminUrl = buildBaseUrl({
+                    admin: '1',
+                    name: null,
+                    status: null,
+                    allergy: null
+                });
+                window.history.replaceState({}, '', adminUrl);
+                renderAdminScreen(eventId, currentTitle, currentFee);
+                showToast(`✅ ${gName}さん（${gStatus}）の回答を管理画面に反映しました！`);
+                return;
+            }
+
+            // 幹事専用URL（admin=1）で開いた場合
+            if (isAdminMode) {
+                renderAdminScreen(eventId, currentTitle, currentFee);
+                return;
+            }
+
+            // 通常の参加者招待URLで開いた場合（管理画面は一切表示しない）
+            renderGuestScreen();
         };
+
+        function renderGuestScreen() {
+            document.getElementById('create-zone').classList.add('hidden');
+            document.getElementById('result-zone').classList.add('hidden');
+            document.getElementById('admin-zone').classList.add('hidden');
+            document.getElementById('guest-zone').classList.remove('hidden');
+
+            document.getElementById('view-title').innerText = currentTitle;
+            document.getElementById('view-date').innerText = date;
+            document.getElementById('view-place').innerText = place;
+            document.getElementById('view-fee').innerText = currentFee.toLocaleString();
+            document.getElementById('view-pay').innerText = pay;
+            document.getElementById('view-desc').innerText = desc;
+
+            if (deadline) {
+                document.getElementById('view-deadline').innerText = deadline;
+                document.getElementById('view-deadline-container').classList.remove('hidden');
+            } else {
+                document.getElementById('view-deadline-container').classList.add('hidden');
+            }
+        }
+
+        function renderAdminScreen(targetId, targetTitle, targetFee) {
+            document.getElementById('create-zone').parentElement.classList.add('hidden');
+            document.getElementById('admin-zone').classList.remove('hidden');
+            document.getElementById('admin-event-title').innerText = `📊 ${targetTitle}（幹事管理）`;
+            updateAdminListCustom(targetId, targetFee);
+        }
 
         function generateLink() {
             const t = document.getElementById('event-title').value.trim();
@@ -240,33 +308,48 @@
             const uniqueId = 'ev_' + Date.now();
 
             const baseUrl = window.location.origin + window.location.pathname;
-            const params = new URLSearchParams();
-            params.set('id', uniqueId);
-            params.set('t', t);
-            if (d) params.set('d', d);
-            if (p) params.set('p', p);
-            if (!Number.isNaN(fNum)) params.set('f', String(fNum));
-            if (y) params.set('y', y);
-            if (e) params.set('e', e);
-            if (s) params.set('s', s);
+            const commonParams = new URLSearchParams();
+            commonParams.set('id', uniqueId);
+            commonParams.set('t', t);
+            if (d) commonParams.set('d', d);
+            if (p) commonParams.set('p', p);
+            commonParams.set('f', String(currentFee));
+            if (y) commonParams.set('y', y);
+            if (e) commonParams.set('e', e);
+            if (s) commonParams.set('s', s);
 
-            const shareUrl = `${baseUrl}?${params.toString()}`;
+            const shareUrl = `${baseUrl}?${commonParams.toString()}`;
+
+            const adminParams = new URLSearchParams(commonParams.toString());
+            adminParams.set('admin', '1');
+            const adminUrl = `${baseUrl}?${adminParams.toString()}`;
+
             document.getElementById('share-url').value = shareUrl;
+            document.getElementById('admin-url').value = adminUrl;
 
             document.getElementById('create-zone').classList.add('hidden');
             document.getElementById('result-zone').classList.remove('hidden');
 
-            localStorage.setItem('event_' + uniqueId, JSON.stringify([]));
-            window.history.replaceState({}, '', `${baseUrl}?${params.toString()}`);
+            if (!localStorage.getItem('event_' + uniqueId)) {
+                localStorage.setItem('event_' + uniqueId, JSON.stringify([]));
+            }
+        }
 
-            document.getElementById('admin-zone').classList.remove('hidden');
-            updateAdminListCustom(uniqueId, currentFee);
+        function openAdminUrl() {
+            const adminUrl = document.getElementById('admin-url').value;
+            if (adminUrl) {
+                window.location.href = adminUrl;
+            }
+        }
+
+        function goToGuestPreview() {
+            const guestUrl = buildBaseUrl({ admin: null });
+            window.location.href = guestUrl;
         }
 
         function resetToCreate() {
             const baseUrl = window.location.origin + window.location.pathname;
-            window.history.replaceState({}, '', baseUrl);
-            window.location.reload();
+            window.location.href = baseUrl;
         }
 
         function submitAttendance(status) {
@@ -275,14 +358,13 @@
 
             if (!name) return alert('お名前を入力してください！');
 
-            const baseUrl = window.location.origin + window.location.pathname;
-            const params = new URLSearchParams(window.location.search);
-            params.set('name', name);
-            params.set('status', status);
-            if (allergy) params.set('allergy', allergy);
-            else params.delete('allergy');
+            const replyUrl = buildBaseUrl({
+                admin: null,
+                name: name,
+                status: status,
+                allergy: allergy || null
+            });
 
-            const replyUrl = `${baseUrl}?${params.toString()}`;
             document.getElementById('reply-url').value = replyUrl;
             document.getElementById('reply-summary').innerText = `${name}さん（${status}）の返信リンクを作成しました`;
 
@@ -330,23 +412,16 @@
             }
 
             button.innerText = "✅ コピーしました！";
-            button.classList.remove('bg-emerald-600', 'bg-gray-700', 'bg-indigo-50', 'text-indigo-700');
-            button.classList.add('bg-emerald-500', 'text-white');
+            button.classList.add('opacity-90');
 
             setTimeout(() => {
                 button.innerText = originalText;
-                button.classList.remove('bg-emerald-500');
-                if (buttonId === 'btn-copy-share') button.classList.add('bg-emerald-600');
-                if (buttonId === 'btn-copy-reply') button.classList.add('bg-gray-700');
-                if (buttonId === 'btn-copy-list') {
-                    button.classList.remove('text-white');
-                    button.classList.add('bg-indigo-50', 'text-indigo-700');
-                }
+                button.classList.remove('opacity-90');
             }, 2000);
         }
 
-        function getMemberList() {
-            const activeId = getActiveEventId();
+        function getMemberList(targetId = null) {
+            const activeId = targetId || getActiveEventId();
             if (!activeId) return [];
             return JSON.parse(localStorage.getItem('event_' + activeId)) || [];
         }
@@ -421,8 +496,9 @@
             showToast('⬇️ CSVファイルをダウンロードしました！');
         }
 
-        function saveParticipant(name, status, allergy) {
-            const key = 'event_' + eventId;
+        function saveParticipant(targetId, name, status, allergy) {
+            if (!targetId) return;
+            const key = 'event_' + targetId;
             let list = JSON.parse(localStorage.getItem(key)) || [];
             const existingIndex = list.findIndex(m => m.name === name);
             if (existingIndex > -1) {
@@ -432,19 +508,6 @@
                 list.push({ name: name, status: status, allergy: allergy, paid: false });
             }
             localStorage.setItem(key, JSON.stringify(list));
-            updateAdminList();
-        }
-
-        function showAdminZone() {
-            const key = 'event_' + eventId;
-            if (localStorage.getItem(key)) {
-                document.getElementById('admin-zone').classList.remove('hidden');
-                updateAdminList();
-            }
-        }
-
-        function updateAdminList() {
-            updateAdminListCustom(eventId, currentFee);
         }
 
         function updateAdminListCustom(targetId, targetFee) {
